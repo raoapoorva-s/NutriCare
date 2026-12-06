@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sidebar: #262243;
+  --color-background: #F5F6FA;
+}
+
+body {
+  background-color: #F5F6FA;
+}

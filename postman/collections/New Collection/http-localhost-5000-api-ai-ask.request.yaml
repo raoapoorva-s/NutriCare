@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:5000/api/ai/ask
+description: ""
+url: http://localhost:5000/api/ai/ask
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"question\": \"Suggest healthy breakfast options for a 3-year-old child.\"\r
+
+    }"
+order: 1000
