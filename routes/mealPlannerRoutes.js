@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const requireRole = require('../middleware/requireRole');
 const { GoogleGenAI } = require('@google/genai');
 
 const AGE_GROUPS = new Set(['0-2 Years', '3-5 Years', '6+ Years']);
@@ -16,7 +17,7 @@ const MEAL_PLAN_SCHEMA = {
   additionalProperties: false
 };
 
-router.get('/', async (req, res) => {
+router.get('/', requireRole('admin'), async (req, res) => {
   try {
     const [plans] = await db.query(
       `SELECT id, age_group, diet_type, breakfast, lunch, evening_snack, dinner,
@@ -31,7 +32,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.patch('/:id/publication', async (req, res) => {
+router.patch('/:id/publication', requireRole('admin'), async (req, res) => {
   const planId = Number(req.params.id);
   const { published } = req.body || {};
   if (!Number.isInteger(planId) || planId <= 0 || typeof published !== 'boolean') {

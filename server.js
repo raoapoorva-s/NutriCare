@@ -26,7 +26,7 @@ async function initializeDatabase() {
         name VARCHAR(100) NOT NULL,
         email VARCHAR(254) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
-        role ENUM('admin', 'parent') NOT NULL DEFAULT 'admin',
+        role ENUM('admin', 'parent', 'worker') NOT NULL DEFAULT 'admin',
         phone VARCHAR(30) NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -59,7 +59,17 @@ async function initializeDatabase() {
       }
     }
 
-    await ensureColumn('users', 'role', "ENUM('admin', 'parent') NOT NULL DEFAULT 'admin'");
+    await ensureColumn('users', 'role', "ENUM('admin', 'parent', 'worker') NOT NULL DEFAULT 'admin'");
+    const [roleColumns] = await db.query(`
+      SELECT COLUMN_TYPE
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role'
+    `);
+    if (roleColumns.length && !roleColumns[0].COLUMN_TYPE.includes("'worker'")) {
+      await db.query(
+        "ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'parent', 'worker') NOT NULL DEFAULT 'admin'"
+      );
+    }
     await ensureColumn('users', 'phone', 'VARCHAR(30) NULL');
     await ensureColumn('children', 'center_name', 'VARCHAR(150) NULL');
     await ensureColumn('children', 'profile_photo_url', 'VARCHAR(1000) NULL');
@@ -370,12 +380,14 @@ async function initializeDatabase() {
 app.use('/api/auth', require('./routes/authRoutes'));
 const authenticate = require('./middleware/authenticate');
 const requireRole = require('./middleware/requireRole');
-app.use('/api/ai', authenticate, requireRole('admin'), require('./routes/aiRoutes'));
+const staffRoles = ['admin', 'worker'];
+app.use('/api/admin', authenticate, requireRole('admin'), require('./routes/adminRoutes'));
+app.use('/api/ai', authenticate, requireRole(staffRoles), require('./routes/aiRoutes'));
 
-app.use('/api/dashboard', authenticate, requireRole('admin'), require('./routes/dashboardRoutes'));
-app.use('/api/meal-planner', authenticate, requireRole('admin'), require('./routes/mealPlannerRoutes'));
-app.use('/api/children', authenticate, requireRole('admin'), require('./routes/childRoutes'));
-app.use('/api/nutrition', authenticate, requireRole('admin'), require('./routes/nutritionRoutes'));
+app.use('/api/dashboard', authenticate, requireRole(staffRoles), require('./routes/dashboardRoutes'));
+app.use('/api/meal-planner', authenticate, requireRole(staffRoles), require('./routes/mealPlannerRoutes'));
+app.use('/api/children', authenticate, requireRole(staffRoles), require('./routes/childRoutes'));
+app.use('/api/nutrition', authenticate, requireRole(staffRoles), require('./routes/nutritionRoutes'));
 app.use('/api/content', authenticate, requireRole('admin'), require('./routes/adminContentRoutes'));
 app.use('/api/parent', authenticate, requireRole('parent'), require('./routes/parentRoutes'));
 

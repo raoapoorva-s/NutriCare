@@ -1,6 +1,7 @@
 const db = require('../config/db');
 
 function requireRole(role) {
+    const allowedRoles = new Set(Array.isArray(role) ? role : [role]);
     return async (req, res, next) => {
         try {
             const [users] = await db.query(
@@ -10,7 +11,7 @@ function requireRole(role) {
             if (users.length === 0) {
                 return res.status(401).json({ success: false, message: 'Account no longer exists' });
             }
-            if (users[0].role !== role) {
+            if (!allowedRoles.has(users[0].role)) {
                 return res.status(403).json({ success: false, message: 'You are not authorized to access this resource' });
             }
             req.user.role = users[0].role;

@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { 
   Home, Users, FileText, Calendar, BookOpen, BarChart2, Settings, Globe,
   Search, Bell, ArrowRight, AlertCircle, PieChart, TrendingUp, Sparkles,
-  UserPlus, Edit3, Download, PhoneCall, ChevronDown, CheckCircle2, Info, Sprout, Trash2, Plus, Menu, X
+  UserPlus, Edit3, Download, PhoneCall, ChevronDown, CheckCircle2, Info, Sprout, Trash2, Plus, Menu, X, ShieldCheck
 } from 'lucide-react';
 import AdminContentPanel from './AdminContentPanel.jsx';
 import MealPlanReview from './MealPlanReview.jsx';
@@ -627,6 +627,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authReady, setAuthReady] = useState(() => !sessionStorage.getItem('nutricareToken'));
   const [authMode, setAuthMode] = useState('login');
+  const [loginAudience, setLoginAudience] = useState('user');
   const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -747,7 +748,7 @@ export default function App() {
         }
         setCurrentUser(body.user);
         setAuthToken(storedToken);
-        if (body.user.role === 'admin') fetchAllData();
+        if (['admin', 'worker'].includes(body.user.role)) fetchAllData();
       })
       .catch(() => {
         if (!active) return;
@@ -790,11 +791,26 @@ export default function App() {
         setAuthError(body.message || 'Unable to authenticate');
         return;
       }
+      if (!body.token || !body.user || !['admin', 'parent', 'worker'].includes(body.user.role)) {
+        setAuthError('The server returned an invalid account response. Please try again.');
+        return;
+      }
+      if (authMode === 'login') {
+        const roleMatchesSelection = loginAudience === 'admin'
+          ? body.user.role === 'admin'
+          : ['parent', 'worker'].includes(body.user.role);
+        if (!roleMatchesSelection) {
+          setAuthError(loginAudience === 'admin'
+            ? 'This account is not an Admin account. Select User to sign in.'
+            : 'This account is an Admin account. Select Admin to sign in.');
+          return;
+        }
+      }
       sessionStorage.setItem('nutricareToken', body.token);
       setAuthToken(body.token);
       setCurrentUser(body.user);
       setAuthForm({ name: '', email: '', password: '' });
-      if (body.user.role === 'admin') fetchAllData();
+      if (['admin', 'worker'].includes(body.user.role)) fetchAllData();
     } catch {
       setAuthError('Unable to connect to the server. Please try again.');
     } finally {
@@ -1041,6 +1057,33 @@ export default function App() {
               Create account
             </button>
           </div>
+
+          {authMode === 'login' && (
+            <fieldset className="mb-5">
+              <legend className="mb-2 text-sm font-semibold text-gray-700">Login as</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { id: 'user', label: 'User', Icon: Users },
+                  { id: 'admin', label: 'Admin', Icon: ShieldCheck }
+                ].map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={loginAudience === id}
+                    disabled={authLoading}
+                    onClick={() => { setLoginAudience(id); setAuthError(''); }}
+                    className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                      loginAudience === id
+                        ? 'border-green-500 bg-green-50 text-green-700 ring-2 ring-green-100'
+                        : 'border-gray-200 bg-white text-gray-600 hover:border-green-300'
+                    }`}
+                  >
+                    <Icon size={17} /> {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <form onSubmit={handleAuthSubmit} className="space-y-4">
             {authMode === 'register' && (
@@ -1617,7 +1660,7 @@ export default function App() {
                 </form>
               </div>
 
-              <ParentAssociationPanel />
+              {currentUser.role === 'admin' && <ParentAssociationPanel />}
 
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <h3 className="text-base font-bold mb-4">{t.registeredListTitle} ({regionChildren.length})</h3>
@@ -1782,7 +1825,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <MealPlanReview refreshKey={mealPlanRefreshKey} />
+            {currentUser.role === 'admin' && <MealPlanReview refreshKey={mealPlanRefreshKey} />}
             </div>
           )}
 
@@ -1800,7 +1843,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <AdminContentPanel />
+              {currentUser.role === 'admin' && <AdminContentPanel />}
             </div>
           )}
 

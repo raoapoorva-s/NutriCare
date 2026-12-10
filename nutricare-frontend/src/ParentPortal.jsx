@@ -396,7 +396,7 @@ export default function ParentPortal({ user, onLogout }) {
                   <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                     <InfoCard title={t.weight} value={latestMeasurement ? `${latestMeasurement.weight} kg` : t.noRecord} icon={Weight} tone="bg-[#EDE7F6] text-purple-950" onClick={() => setActiveTab('growth')} />
                     <InfoCard title={t.height} value={latestMeasurement ? `${latestMeasurement.height} cm` : t.noRecord} icon={Ruler} tone="bg-[#E0F5EA] text-green-950" onClick={() => setActiveTab('growth')} />
-                    <InfoCard title={t.todayMeals} value={latestPlanForToday ? t.plan : t.noPlanToday} icon={Utensils} tone="bg-[#E3F0FF] text-blue-950" onClick={() => setActiveTab('meals')} />
+                    <InfoCard title={t.todayMeals} value={todayMealPlan ? t.plan : t.noPlanToday} icon={Utensils} tone="bg-[#E3F0FF] text-blue-950" onClick={() => setActiveTab('meals')} />
                     <InfoCard title={t.reminder} value={measurementReminder ? shortDate(measurementReminder, language) : t.noReminder} icon={Clock3} tone="bg-[#FFF3DB] text-amber-950" onClick={() => setActiveTab('progress')} />
                   </section>
                   <section className="grid gap-5 lg:grid-cols-2">

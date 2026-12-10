@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const requireRole = require('../middleware/requireRole');
 
 const sampleChildren = [
     ['Aarav Rao', '2022-02-14', 'Male', 'Vegetarian', 'Bangalore'],
@@ -78,9 +79,11 @@ async function seedSampleChildren(userId) {
 // Get all children
 router.get('/', async (req, res) => {
     try {
-        const userExists = await seedSampleChildren(req.user.id);
-        if (!userExists) {
-            return res.status(401).json({ success: false, message: 'Account no longer exists' });
+        if (req.user.role === 'admin') {
+            const userExists = await seedSampleChildren(req.user.id);
+            if (!userExists) {
+                return res.status(401).json({ success: false, message: 'Account no longer exists' });
+            }
         }
 
         const [rows] = await db.query(
@@ -92,7 +95,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.get('/parents', async (req, res) => {
+router.get('/parents', requireRole('admin'), async (req, res) => {
     try {
         const [parents] = await db.query(
             `SELECT id, name, email
@@ -107,7 +110,7 @@ router.get('/parents', async (req, res) => {
     }
 });
 
-router.get('/associations', async (req, res) => {
+router.get('/associations', requireRole('admin'), async (req, res) => {
     try {
         const [children] = await db.query(
             `SELECT c.id, c.name, c.date_of_birth, c.gender, c.food_preference, c.region,
@@ -126,7 +129,7 @@ router.get('/associations', async (req, res) => {
     }
 });
 
-router.patch('/:id/parent', async (req, res) => {
+router.patch('/:id/parent', requireRole('admin'), async (req, res) => {
     const childId = Number(req.params.id);
     const rawParentId = req.body?.parent_id;
     const parentId = rawParentId === null ? null : Number(rawParentId);
@@ -209,8 +212,8 @@ router.post('/', async (req, res) => {
     const { name, date_of_birth, gender, food_preference, region } = req.body;
     try {
         const [result] = await db.query(
-            'INSERT INTO children (user_id, name, date_of_birth, gender, food_preference, region) VALUES (?, ?, ?, ?, ?, ?)',
-            [req.user.id, name, date_of_birth, gender, food_preference || 'Vegetarian', region || 'Bangalore']
+            'INSERT INTO children (user_id, name, date_of_birth, gender, food_preference, region) VALUES (NULL, ?, ?, ?, ?, ?)',
+            [name, date_of_birth, gender, food_preference || 'Vegetarian', region || 'Bangalore']
         );
         res.status(201).json({ success: true, id: result.insertId, message: 'Child registered successfully' });
     } catch (error) {

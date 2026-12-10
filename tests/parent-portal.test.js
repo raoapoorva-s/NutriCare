@@ -13,18 +13,20 @@ const requireRole = require('../middleware/requireRole');
 const roles = new Map([
     [1, 'admin'],
     [101, 'parent'],
-    [102, 'parent']
+    [102, 'parent'],
+    [103, 'worker']
 ]);
 
 function createTestApp() {
     const app = express();
     app.use(express.json());
     app.use('/api/auth', require('../routes/authRoutes'));
-    app.use('/api/dashboard', authenticate, requireRole('admin'), require('../routes/dashboardRoutes'));
-    app.use('/api/children', authenticate, requireRole('admin'), require('../routes/childRoutes'));
-    app.use('/api/meal-planner', authenticate, requireRole('admin'), require('../routes/mealPlannerRoutes'));
+    app.use('/api/admin', authenticate, requireRole('admin'), require('../routes/adminRoutes'));
+    app.use('/api/dashboard', authenticate, requireRole(['admin', 'worker']), require('../routes/dashboardRoutes'));
+    app.use('/api/children', authenticate, requireRole(['admin', 'worker']), require('../routes/childRoutes'));
+    app.use('/api/meal-planner', authenticate, requireRole(['admin', 'worker']), require('../routes/mealPlannerRoutes'));
     app.use('/api/content', authenticate, requireRole('admin'), require('../routes/adminContentRoutes'));
-    app.use('/api/nutrition', authenticate, requireRole('admin'), require('../routes/nutritionRoutes'));
+    app.use('/api/nutrition', authenticate, requireRole(['admin', 'worker']), require('../routes/nutritionRoutes'));
     app.use('/api/parent', authenticate, requireRole('parent'), require('../routes/parentRoutes'));
     return app;
 }
@@ -40,6 +42,7 @@ test('parent and admin routes enforce ownership, role, publication, and audience
     const observedQueries = [];
     let childOwner = null;
     let updatedOwner;
+    let insertedChildOwner = 'not-inserted';
     let publicationValue;
     let mealPlanPublished = true;
     let deletedMealNotifications = false;
@@ -53,10 +56,25 @@ test('parent and admin routes enforce ownership, role, publication, and audience
             return [[{ role: roles.get(Number(values[0])) }], []];
         }
         if (sql.includes('SELECT id, name, email, password_hash, role FROM users WHERE email = ?')) {
+            const accounts = {
+                'admin@example.test': { id: 1, name: 'Test Admin', email: 'admin@example.test', role: 'admin' },
+                'parent@example.test': { id: 101, name: 'Test Parent', email: 'parent@example.test', role: 'parent' },
+                'worker@example.test': { id: 103, name: 'Test Worker', email: 'worker@example.test', role: 'worker' }
+            };
+            const account = accounts[values[0]];
+            if (!account) return [[], []];
             return [[{
-                id: 101, name: 'Test Parent', email: 'parent@example.test',
-                password_hash: passwordHash, role: 'parent'
+                ...account,
+                password_hash: passwordHash
             }], []];
+        }
+        if (sql.includes('INSERT INTO users (name, email, password_hash, role)')) {
+            assert.equal(values[3], 'worker');
+            return [{ insertId: 104 }, []];
+        }
+        if (sql.includes('INSERT INTO children (user_id, name, date_of_birth, gender, food_preference, region)')) {
+            insertedChildOwner = sql.includes('VALUES (NULL,') ? null : 'unexpected-association';
+            return [{ insertId: 55 }, []];
         }
         if (sql.includes('SELECT COUNT(*) AS total FROM children')) return [[{ total: 2 }], []];
         if (sql.includes('SELECT COUNT(*) AS total FROM meal_plans')) return [[{ total: 2 }], []];
@@ -227,6 +245,18 @@ test('parent and admin routes enforce ownership, role, publication, and audience
         body: JSON.stringify({ email: 'parent@example.test', password: 'wrong-password' })
     });
     assert.equal(failedLogin.status, 401);
+    const workerLogin = await request('/auth/login', null, {
+        method: 'POST',
+        body: JSON.stringify({ email: 'worker@example.test', password: 'test-parent-password' })
+    });
+    assert.equal(workerLogin.status, 200);
+    assert.equal((await workerLogin.json()).user.role, 'worker');
+    const adminLogin = await request('/auth/login', null, {
+        method: 'POST',
+        body: JSON.stringify({ email: 'admin@example.test', password: 'test-parent-password' })
+    });
+    assert.equal(adminLogin.status, 200);
+    assert.equal((await adminLogin.json()).user.role, 'admin');
 
     const parentChildren = await request('/parent/children', 101);
     assert.equal(parentChildren.status, 200);
@@ -271,6 +301,46 @@ test('parent and admin routes enforce ownership, role, publication, and audience
     assert.doesNotMatch(observedQueries.find(query => query.sql.includes('FROM children ORDER BY created_at DESC')).sql, /WHERE user_id/);
     const adminDashboard = await request('/dashboard/summary', 1);
     assert.equal(adminDashboard.status, 200);
+    const workerDashboard = await request('/dashboard/summary', 103);
+    assert.equal(workerDashboard.status, 200);
+    const workerChildren = await request('/children', 103);
+    assert.equal(workerChildren.status, 200);
+    const workerCreatedChild = await request('/children', 103, {
+        method: 'POST',
+        body: JSON.stringify({
+            name: 'Unlinked Child', date_of_birth: '2021-01-01', gender: 'Female',
+            food_preference: 'Vegetarian', region: 'Bangalore'
+        })
+    });
+    assert.equal(workerCreatedChild.status, 201);
+    assert.equal(insertedChildOwner, null);
+    const workerNutrition = await request('/nutrition', 103);
+    assert.equal(workerNutrition.status, 200);
+    const workerAssociations = await request('/children/associations', 103);
+    assert.equal(workerAssociations.status, 403);
+    const workerMealPlanReview = await request('/meal-planner', 103);
+    assert.equal(workerMealPlanReview.status, 403);
+    const workerPublishMealPlan = await request('/meal-planner/11/publication', 103, {
+        method: 'PATCH',
+        body: JSON.stringify({ published: true })
+    });
+    assert.equal(workerPublishMealPlan.status, 403);
+    const workerContentWrite = await request('/content/recipes', 103, {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Not allowed' })
+    });
+    assert.equal(workerContentWrite.status, 403);
+    const workerProvisioning = await request('/admin/workers', 103, {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Another Worker', email: 'another@example.test', password: 'valid-password' })
+    });
+    assert.equal(workerProvisioning.status, 403);
+    const adminProvisioning = await request('/admin/workers', 1, {
+        method: 'POST',
+        body: JSON.stringify({ name: 'New Worker', email: 'new-worker@example.test', password: 'valid-password' })
+    });
+    assert.equal(adminProvisioning.status, 201);
+    assert.equal((await adminProvisioning.json()).data.role, 'worker');
     const adminNutrition = await request('/nutrition', 1);
     assert.equal(adminNutrition.status, 200);
     assert.doesNotMatch(observedQueries.find(query => query.sql.includes('FROM nutrition_records nr')).sql, /c\.user_id\s*=/);
