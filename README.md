@@ -27,13 +27,48 @@
 
 ## Authentication
 
-The website opens on a sign-in screen. New users can create an account with their name, email, and a password of at least 8 characters. Passwords are hashed before storage; successful sign-in returns a short-lived JWT that the frontend sends as a bearer token. Sign out or an expired token returns the website to sign-in.
+The website opens on a sign-in screen. New registrations create Parent / Guardian accounts with a name, email, and a password of at least 8 characters. Passwords are hashed before storage; successful sign-in returns a short-lived JWT that the frontend sends as a bearer token. Sign out or an expired token returns the website to sign-in.
 
-All dashboard, child, nutrition, and meal-planner API routes require authentication. Child and nutrition records are scoped to the account that owns the child. Existing child rows without an owner (including sample rows) are deliberately not visible to new accounts; they are not automatically assigned to the first user.
+Existing accounts are migrated to the Admin / Anganwadi Worker role so their current dashboard remains available. Admin accounts must be provisioned by a trusted operator; public registration cannot choose the Admin role. Admin API routes and Parent API routes enforce their respective roles on the server.
 
-On the first load of an account's children list, the API adds fictional sample profiles as needed to bring that account's list to 20 children. Sample records are private to that account and are seeded only once; deleting one will not cause it to be recreated.
+Parents only receive children whose `children.user_id` matches their authenticated account. Admins can use **Child Management → Parent-child associations** to link a registered child to one parent account. A child already linked to a different parent must first be unlinked; only an Admin can change ownership. Parents cannot change ownership or edit official records.
+
+Admin-only child lists, centre dashboards, and nutrition records remain centre-wide after a child is linked to a parent.
 
 The frontend keeps the JWT in session storage, so closing the browser tab signs the user out. For production deployment, use HTTPS and configure secrets through the deployment environment rather than committing `.env`.
+
+## Parent portal API
+
+All `/api/parent` endpoints require a valid Parent / Guardian session:
+
+- `GET /api/parent/profile`, `GET /api/parent/dashboard`, `GET /api/parent/children`
+- `GET /api/parent/children/:id/growth`
+- `GET /api/parent/meal-plans?childId=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD`
+- `GET` and `POST /api/parent/meal-completions`
+- `GET /api/parent/recipes?language=en|kn|hi`
+- `GET /api/parent/awareness?language=en|kn|hi`
+- `GET /api/parent/notifications`, `PATCH /api/parent/notifications/:id/read`
+- `GET /api/parent/progress`
+
+Meal plans are read from the existing `meal_plans` table and matched to the linked child's age group and diet preference. Existing plans are moved to drafts once for Admin review; newly generated plans are drafts by default. In **Smart Meal Planner → Review meal plans**, Admins can publish or unpublish plans. Only published plans are visible to parents, and publication creates meal-plan notifications for matching linked children. Optional meal details and meal completion history are stored in the database. Measurement reminders are derived from the latest stored measurement and appear in parent notifications.
+
+Recipes, awareness articles, and announcements use database tables created at startup. The Awareness Centre includes sample published recipes and nutrition articles for demonstration. Admins can add, edit, publish, unpublish, or delete content in **Awareness Centre → Nutrition content and announcements**. Draft recipes and articles are hidden from parents; `translation_key` associates available English, Kannada, and Hindi versions. Announcements can target all parents, one parent account, or parents linked to a specific centre, and appear in the intended parents' notifications only. Missing meal details are shown as unavailable rather than estimated.
+
+## Admin content APIs
+
+These endpoints require an Admin session:
+
+- `GET /api/children/associations`, `GET /api/children/parents`
+- `PATCH /api/children/:id/parent` — `{ "parent_id": <parentId> }` or `{ "parent_id": null }` to unlink
+- `GET /api/meal-planner`
+- `PATCH /api/meal-planner/:id/publication` — `{ "published": true|false }`
+- `GET /api/content/options`
+- `GET`, `POST /api/content/recipes|awareness|announcements`
+- `PUT`, `DELETE /api/content/recipes|awareness|announcements/:id`
+
+Announcement audiences are `all_parents`, `parent` (requires `target_user_id`), or `center` (requires a registered `target_center_name`). Parent notifications re-check the published state and audience when retrieved.
+
+Run the backend's focused authorization and ownership tests with `npm test`.
 
 ## Gemini AI meal planner
 

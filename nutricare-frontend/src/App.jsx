@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { 
   Home, Users, FileText, Calendar, BookOpen, BarChart2, Settings, Globe,
   Search, Bell, ArrowRight, AlertCircle, PieChart, TrendingUp, Sparkles,
   UserPlus, Edit3, Download, PhoneCall, ChevronDown, CheckCircle2, Info, Sprout, Trash2, Plus, Menu, X
 } from 'lucide-react';
+import AdminContentPanel from './AdminContentPanel.jsx';
+import MealPlanReview from './MealPlanReview.jsx';
+import ParentAssociationPanel from './ParentAssociationPanel.jsx';
 
+const ParentPortal = lazy(() => import('./ParentPortal.jsx'));
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 async function apiFetch(path, options = {}) {
@@ -207,7 +211,7 @@ const TRANSLATIONS = {
 
     // Row 4 Cards
     openFull: 'Open Full →',
-    newPlanBanner: '✓ New Plan Generated!',
+    newPlanBanner: '✓ Generated and saved as draft',
     generatePlanBtn: 'Generate Plan ✨',
     generatingBtn: 'Generating...',
     breakfast: 'Breakfast',
@@ -363,7 +367,7 @@ const TRANSLATIONS = {
 
     // Row 4 Cards
     openFull: 'ಪೂರ್ಣ ತೆರೆಯಿರಿ →',
-    newPlanBanner: '✓ ಹೊಸ ಯೋಜನೆ ಸಿದ್ಧವಾಗಿದೆ!',
+    newPlanBanner: '✓ ರಚಿಸಿ ಕರಡು ರೂಪದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ',
     generatePlanBtn: 'ಯೋಜನೆ ರಚಿಸಿ ✨',
     generatingBtn: 'ರಚಿಸಲಾಗುತ್ತಿದೆ...',
     breakfast: 'ಉಪಹಾರ',
@@ -519,7 +523,7 @@ const TRANSLATIONS = {
 
     // Row 4 Cards
     openFull: 'पूरा खोलें →',
-    newPlanBanner: '✓ नई योजना तैयार!',
+    newPlanBanner: '✓ बनाई गई और मसौदे में सहेजी गई',
     generatePlanBtn: 'योजना बनाएं ✨',
     generatingBtn: 'बनाया जा रहा है...',
     breakfast: 'नाश्ता',
@@ -651,6 +655,7 @@ export default function App() {
   const [planGeneratedBanner, setPlanGeneratedBanner] = useState(false);
   const [aiMealPlan, setAiMealPlan] = useState(null);
   const [planError, setPlanError] = useState('');
+  const [mealPlanRefreshKey, setMealPlanRefreshKey] = useState(0);
 
   // Settings State
   const [workerProfile, setWorkerProfile] = useState({ name: '', centerCode: 'AWC-KA-104', district: '' });
@@ -742,7 +747,7 @@ export default function App() {
         }
         setCurrentUser(body.user);
         setAuthToken(storedToken);
-        fetchAllData();
+        if (body.user.role === 'admin') fetchAllData();
       })
       .catch(() => {
         if (!active) return;
@@ -789,7 +794,7 @@ export default function App() {
       setAuthToken(body.token);
       setCurrentUser(body.user);
       setAuthForm({ name: '', email: '', password: '' });
-      fetchAllData();
+      if (body.user.role === 'admin') fetchAllData();
     } catch {
       setAuthError('Unable to connect to the server. Please try again.');
     } finally {
@@ -963,6 +968,7 @@ export default function App() {
       }
 
       setAiMealPlan(result.data);
+      setMealPlanRefreshKey(current => current + 1);
       setMealPlansCount(prev => prev + 1);
       setPlanGeneratedBanner(true);
       setTimeout(() => setPlanGeneratedBanner(false), 2500);
@@ -1015,7 +1021,7 @@ export default function App() {
             </div>
             <h1 className="text-2xl font-bold text-[#231F3E]">NutriCare<span className="text-yellow-500">+</span></h1>
             <p className="mt-2 text-sm text-gray-500">
-              {authMode === 'register' ? 'Create an account to get started' : 'Sign in to continue to your workspace'}
+              {authMode === 'register' ? 'Create a parent account to get started' : 'Sign in to continue to your workspace'}
             </p>
           </div>
 
@@ -1087,6 +1093,14 @@ export default function App() {
           </form>
         </div>
       </div>
+    );
+  }
+
+  if (currentUser.role === 'parent') {
+    return (
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#F5F6FA] text-sm text-gray-500">Loading your portal…</div>}>
+        <ParentPortal user={currentUser} onLogout={handleLogout} />
+      </Suspense>
     );
   }
 
@@ -1603,6 +1617,8 @@ export default function App() {
                 </form>
               </div>
 
+              <ParentAssociationPanel />
+
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <h3 className="text-base font-bold mb-4">{t.registeredListTitle} ({regionChildren.length})</h3>
                 <table className="w-full text-left text-xs">
@@ -1688,6 +1704,7 @@ export default function App() {
 
           {/* ================= TAB 4: SMART MEAL PLANNER ================= */}
           {activeTab === 'meals' && (
+            <div className="space-y-5">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6">
               <div className="flex justify-between items-center">
                 <div>
@@ -1765,20 +1782,25 @@ export default function App() {
                 </div>
               </div>
             </div>
+            <MealPlanReview refreshKey={mealPlanRefreshKey} />
+            </div>
           )}
 
 
           {/* ================= TAB 5: AWARENESS CENTRE ================= */}
           {activeTab === 'awareness' && (
-            <div className="grid grid-cols-3 gap-6">
-              {t.articles.map((art, i) => (
-                <div key={i} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-3">
-                  <div className="text-4xl">{art.emoji}</div>
-                  <span className="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">{art.tag}</span>
-                  <h3 className="font-bold text-base text-gray-800">{art.title}</h3>
-                  <p className="text-xs text-gray-600 leading-relaxed">{art.desc}</p>
-                </div>
-              ))}
+            <div className="space-y-6">
+              <div className="grid grid-cols-3 gap-6">
+                {t.articles.map((art, i) => (
+                  <div key={i} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                    <div className="text-4xl">{art.emoji}</div>
+                    <span className="inline-block bg-purple-100 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">{art.tag}</span>
+                    <h3 className="font-bold text-base text-gray-800">{art.title}</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">{art.desc}</p>
+                  </div>
+                ))}
+              </div>
+              <AdminContentPanel />
             </div>
           )}
 

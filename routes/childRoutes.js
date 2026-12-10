@@ -84,12 +84,123 @@ router.get('/', async (req, res) => {
         }
 
         const [rows] = await db.query(
-            'SELECT id, name, date_of_birth, gender, food_preference, region, created_at FROM children WHERE user_id = ? ORDER BY created_at DESC',
-            [req.user.id]
+            'SELECT id, name, date_of_birth, gender, food_preference, region, created_at FROM children ORDER BY created_at DESC'
         );
         res.json({ success: true, data: rows });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+router.get('/parents', async (req, res) => {
+    try {
+        const [parents] = await db.query(
+            `SELECT id, name, email
+             FROM users
+             WHERE role = 'parent'
+             ORDER BY name, id`
+        );
+        return res.json({ success: true, data: parents });
+    } catch (error) {
+        console.error('Loading parent accounts failed:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load parent accounts' });
+    }
+});
+
+router.get('/associations', async (req, res) => {
+    try {
+        const [children] = await db.query(
+            `SELECT c.id, c.name, c.date_of_birth, c.gender, c.food_preference, c.region,
+                    c.center_name, c.user_id AS owner_id,
+                    CASE WHEN u.role = 'parent' THEN u.id ELSE NULL END AS parent_id,
+                    CASE WHEN u.role = 'parent' THEN u.name ELSE NULL END AS parent_name,
+                    CASE WHEN u.role = 'parent' THEN u.email ELSE NULL END AS parent_email
+             FROM children c
+             LEFT JOIN users u ON u.id = c.user_id
+             ORDER BY c.name, c.id`
+        );
+        return res.json({ success: true, data: children });
+    } catch (error) {
+        console.error('Loading child-parent associations failed:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load child associations' });
+    }
+});
+
+router.patch('/:id/parent', async (req, res) => {
+    const childId = Number(req.params.id);
+    const rawParentId = req.body?.parent_id;
+    const parentId = rawParentId === null ? null : Number(rawParentId);
+    if (!Number.isInteger(childId) || childId <= 0 ||
+        (parentId !== null && (!Number.isInteger(parentId) || parentId <= 0))) {
+        return res.status(400).json({ success: false, message: 'A valid child and parent account are required' });
+    }
+
+    let connection;
+    let transactionStarted = false;
+    try {
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+        transactionStarted = true;
+
+        const [children] = await connection.query(
+            'SELECT id, user_id FROM children WHERE id = ? FOR UPDATE',
+            [childId]
+        );
+        if (children.length === 0) {
+            await connection.rollback();
+            transactionStarted = false;
+            return res.status(404).json({ success: false, message: 'Child not found' });
+        }
+
+        if (parentId !== null) {
+            const [parents] = await connection.query(
+                `SELECT id FROM users
+                 WHERE id = ? AND role = 'parent'
+                 FOR UPDATE`,
+                [parentId]
+            );
+            if (parents.length === 0) {
+                await connection.rollback();
+                transactionStarted = false;
+                return res.status(400).json({ success: false, message: 'Select an existing parent account' });
+            }
+        }
+
+        const currentOwnerId = children[0].user_id === null ? null : Number(children[0].user_id);
+        if (currentOwnerId !== null && parentId !== null && currentOwnerId !== parentId) {
+            const [currentOwners] = await connection.query(
+                'SELECT role FROM users WHERE id = ? LIMIT 1',
+                [currentOwnerId]
+            );
+            if (currentOwners[0]?.role === 'parent') {
+                await connection.rollback();
+                transactionStarted = false;
+                return res.status(409).json({
+                    success: false,
+                    message: 'This child is already linked to another parent. Unlink the current parent before reassignment.'
+                });
+            }
+        }
+
+        await connection.query(
+            'UPDATE children SET user_id = ? WHERE id = ?',
+            [parentId, childId]
+        );
+        await connection.commit();
+        transactionStarted = false;
+        return res.json({ success: true, message: parentId === null ? 'Parent association removed' : 'Child linked to parent' });
+    } catch (error) {
+        if (connection && transactionStarted) {
+            try {
+                await connection.rollback();
+            } catch (rollbackError) {
+                console.error('Rolling back child-parent association failed:', rollbackError.message);
+            }
+        }
+        console.error('Updating child-parent association failed:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to update child association' });
+    } finally {
+        if (connection) connection.release();
     }
 });
 
@@ -111,8 +222,8 @@ router.post('/', async (req, res) => {
 router.delete('/:id', async (req, res) => {
     try {
         const [result] = await db.query(
-            'DELETE FROM children WHERE id = ? AND user_id = ?',
-            [req.params.id, req.user.id]
+            'DELETE FROM children WHERE id = ?',
+            [req.params.id]
         );
         if (result.affectedRows === 0) {
             return res.status(404).json({ success: false, message: 'Child not found' });

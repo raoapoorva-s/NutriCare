@@ -9,9 +9,8 @@ router.get('/', async (req, res) => {
             SELECT nr.*, c.name AS child_name, c.gender, c.region 
             FROM nutrition_records nr 
             JOIN children c ON nr.child_id = c.id 
-            WHERE c.user_id = ?
             ORDER BY nr.date_recorded DESC
-        `, [req.user.id]);
+        `);
         res.json({ success: true, data: rows });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -30,8 +29,8 @@ router.post('/', async (req, res) => {
 
     try {
         const [children] = await db.query(
-            'SELECT id FROM children WHERE id = ? AND user_id = ?',
-            [childId, req.user.id]
+            'SELECT id FROM children WHERE id = ?',
+            [childId]
         );
         if (children.length === 0) {
             return res.status(404).json({ success: false, message: 'Child not found' });

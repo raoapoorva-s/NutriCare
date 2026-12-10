@@ -14,7 +14,7 @@ function createToken(userId) {
 }
 
 function publicUser(user) {
-    return { id: user.id, name: user.name, email: user.email };
+    return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
 router.post('/register', async (req, res) => {
@@ -36,10 +36,10 @@ router.post('/register', async (req, res) => {
     try {
         const passwordHash = await bcrypt.hash(password, 12);
         const [result] = await db.query(
-            'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
-            [name, email, passwordHash]
+            'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+            [name, email, passwordHash, 'parent']
         );
-        const user = { id: result.insertId, name, email };
+        const user = { id: result.insertId, name, email, role: 'parent' };
         return res.status(201).json({ success: true, token: createToken(user.id), user });
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
@@ -61,7 +61,7 @@ router.post('/login', async (req, res) => {
 
     try {
         const [users] = await db.query(
-            'SELECT id, name, email, password_hash FROM users WHERE email = ? LIMIT 1',
+            'SELECT id, name, email, password_hash, role FROM users WHERE email = ? LIMIT 1',
             [email]
         );
         if (!users.length || !(await bcrypt.compare(password, users[0].password_hash))) {
@@ -79,7 +79,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', authenticate, async (req, res) => {
     try {
         const [users] = await db.query(
-            'SELECT id, name, email FROM users WHERE id = ? LIMIT 1',
+            'SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1',
             [req.user.id]
         );
         if (!users.length) {
