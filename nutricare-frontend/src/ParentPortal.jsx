@@ -25,7 +25,7 @@ const COPY = {
     weightHistory: 'Weight history (kg)', heightHistory: 'Height history (cm)',
     reference: 'Growth reference', date: 'Date', plan: 'Published meal plans',
     from: 'From', to: 'To', breakfast: 'Breakfast', lunch: 'Lunch',
-    snack: 'Evening snacks', dinner: 'Dinner', ingredients: 'Ingredients',
+    snack: 'Evening Snack', dinner: 'Dinner', ingredients: 'Ingredients',
     nutrition: 'Nutritional information', preparation: 'Preparation instructions',
     recommendation: 'Age-appropriate recommendation', completed: 'Completed',
     markComplete: 'Mark as completed', saving: 'Saving…', completedOn: 'Completed on',
@@ -38,7 +38,12 @@ const COPY = {
     seeProfile: 'View profile', noErrors: 'Unable to load information. Please try again.',
     selectChild: 'Select child', notProvided: 'Not provided',
     medicalNote: 'Growth references are informational only and are not a medical diagnosis.',
-    noPlanToday: 'No meal plan published for today.'
+    noPlanToday: 'No meal plan published for today.',
+    samplePlan: 'Sample meal plan', publishedPlan: 'Published by Admin',
+    sampleNotice: 'Sample menu only. Calorie and protein values are approximate; check age suitability, allergies, and portion sizes.',
+    suggestedTime: 'Suggested time', calories: 'Approx. calories', protein: 'Approx. protein',
+    confirmedPlanNeeded: 'A suitable plan has not been published yet. Please check with your Anganwadi worker.',
+    infantFeeding: 'For infants under 6 months, follow feeding guidance from your healthcare professional.'
   },
   ಕನ್ನಡ: {
     dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', profile: 'ನನ್ನ ಮಗು', growth: 'ಬೆಳವಣಿಗೆ ಟ್ರ್ಯಾಕರ್',
@@ -68,7 +73,12 @@ const COPY = {
     seeProfile: 'ಪ್ರೊಫೈಲ್ ನೋಡಿ', noErrors: 'ಮಾಹಿತಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     selectChild: 'ಮಗುವನ್ನು ಆಯ್ಕೆಮಾಡಿ', notProvided: 'ಒದಗಿಸಿಲ್ಲ',
     medicalNote: 'ಬೆಳವಣಿಗೆ ಉಲ್ಲೇಖ ಮಾಹಿತಿ ಮಾತ್ರ; ಇದು ವೈದ್ಯಕೀಯ ರೋಗನಿರ್ಣಯವಲ್ಲ.',
-    noPlanToday: 'ಇಂದು ಯಾವುದೇ ಆಹಾರ ಯೋಜನೆ ಪ್ರಕಟಿಸಿಲ್ಲ.'
+    noPlanToday: 'ಇಂದು ಯಾವುದೇ ಆಹಾರ ಯೋಜನೆ ಪ್ರಕಟಿಸಿಲ್ಲ.',
+    samplePlan: 'ಮಾದರಿ ಆಹಾರ ಯೋಜನೆ', publishedPlan: 'ನಿರ್ವಾಹಕರಿಂದ ಪ್ರಕಟಿಸಲಾಗಿದೆ',
+    sampleNotice: 'ಇದು ಮಾದರಿ ಮೆನು ಮಾತ್ರ. ಕ್ಯಾಲೊರಿ ಮತ್ತು ಪ್ರೋಟೀನ್ ಅಂದಾಜು; ವಯಸ್ಸು, ಅಲರ್ಜಿ ಮತ್ತು ಪ್ರಮಾಣವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    suggestedTime: 'ಸೂಚಿತ ಸಮಯ', calories: 'ಅಂದಾಜು ಕ್ಯಾಲೊರಿ', protein: 'ಅಂದಾಜು ಪ್ರೋಟೀನ್',
+    confirmedPlanNeeded: 'ಸೂಕ್ತ ಯೋಜನೆ ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ. ಅಂಗನವಾಡಿ ಕಾರ್ಯಕರ್ತರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+    infantFeeding: '6 ತಿಂಗಳಿಗಿಂತ ಕಡಿಮೆ ವಯಸ್ಸಿನ ಶಿಶುಗಳಿಗೆ ಆರೋಗ್ಯ ವೃತ್ತಿಪರರ ಆಹಾರ ಸಲಹೆಯನ್ನು ಅನುಸರಿಸಿ.'
   },
   हिन्दी: {
     dashboard: 'डैशबोर्ड', profile: 'मेरा बच्चा', growth: 'विकास ट्रैकर',
@@ -98,7 +108,12 @@ const COPY = {
     seeProfile: 'प्रोफ़ाइल देखें', noErrors: 'जानकारी लोड नहीं हुई। फिर कोशिश करें।',
     selectChild: 'बच्चा चुनें', notProvided: 'उपलब्ध नहीं',
     medicalNote: 'विकास संदर्भ केवल जानकारी के लिए है, यह चिकित्सीय निदान नहीं है।',
-    noPlanToday: 'आज के लिए कोई भोजन योजना प्रकाशित नहीं है।'
+    noPlanToday: 'आज के लिए कोई भोजन योजना प्रकाशित नहीं है।',
+    samplePlan: 'नमूना भोजन योजना', publishedPlan: 'एडमिन द्वारा प्रकाशित',
+    sampleNotice: 'केवल नमूना मेनू। कैलोरी और प्रोटीन अनुमानित हैं; आयु, एलर्जी और मात्रा की पुष्टि करें।',
+    suggestedTime: 'सुझाया गया समय', calories: 'अनुमानित कैलोरी', protein: 'अनुमानित प्रोटीन',
+    confirmedPlanNeeded: 'उपयुक्त योजना अभी प्रकाशित नहीं हुई है। कृपया आंगनवाड़ी कार्यकर्ता से संपर्क करें।',
+    infantFeeding: '6 महीने से कम उम्र के शिशुओं के लिए स्वास्थ्य पेशेवर की सलाह का पालन करें।'
   }
 };
 
@@ -129,6 +144,64 @@ function ageFromDob(value) {
   if (now.getMonth() < date.getMonth() ||
       (now.getMonth() === date.getMonth() && now.getDate() < date.getDate())) age -= 1;
   return Math.max(0, age);
+}
+
+function ageInMonths(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const now = new Date();
+  let months = (now.getFullYear() - date.getFullYear()) * 12 + now.getMonth() - date.getMonth();
+  if (now.getDate() < date.getDate()) months -= 1;
+  return months < 0 ? null : months;
+}
+
+const MEAL_SCHEDULE = [
+  { type: 'breakfast', time: '8:00–9:00 AM', icon: '🥣', tone: 'bg-amber-50 border-amber-100' },
+  { type: 'lunch', time: '12:30–1:30 PM', icon: '🍛', tone: 'bg-green-50 border-green-100' },
+  { type: 'evening_snack', time: '4:00–5:00 PM', icon: '🍌', tone: 'bg-orange-50 border-orange-100' },
+  { type: 'dinner', time: '7:00–8:00 PM', icon: '🍲', tone: 'bg-violet-50 border-violet-100' }
+];
+
+function sampleMealPlan(child) {
+  const ageMonths = ageInMonths(child?.date_of_birth);
+  if (ageMonths === null || ageMonths < 6 || !['Vegetarian', 'Non-Vegetarian'].includes(child.food_preference)) return null;
+
+  const toddler = ageMonths < 36;
+  const nonVegetarian = child.food_preference === 'Non-Vegetarian';
+  const meals = toddler
+    ? (nonVegetarian
+      ? [
+          ['breakfast', 'Soft egg and idli mash', 220, 9],
+          ['lunch', 'Soft rice, dal and shredded chicken', 300, 14],
+          ['evening_snack', 'Mashed banana', 110, 1],
+          ['dinner', 'Soft vegetable and egg khichdi', 270, 10]
+        ]
+      : [
+          ['breakfast', 'Soft ragi porridge', 200, 6],
+          ['lunch', 'Soft rice and moong dal khichdi', 290, 10],
+          ['evening_snack', 'Mashed banana', 110, 1],
+          ['dinner', 'Soft vegetable and dal khichdi', 260, 9]
+        ])
+    : (nonVegetarian
+      ? [
+          ['breakfast', 'Egg dosa with mild chutney', 310, 13],
+          ['lunch', 'Rice, dal and chicken curry', 470, 22],
+          ['evening_snack', 'Banana and plain yogurt', 180, 6],
+          ['dinner', 'Chapati with egg curry', 400, 18]
+        ]
+      : [
+          ['breakfast', 'Ragi dosa with plain yogurt', 280, 9],
+          ['lunch', 'Rice, dal and mixed vegetables', 430, 14],
+          ['evening_snack', 'Seasonal fruit and roasted chana', 170, 6],
+          ['dinner', 'Chapati with vegetable curry', 370, 11]
+        ]);
+
+  return {
+    id: 'sample',
+    is_sample: true,
+    meals: meals.map(([type, name, calories, protein]) => ({ type, name, calories, protein }))
+  };
 }
 
 function shortDate(value, language) {
@@ -174,6 +247,8 @@ export default function ParentPortal({ user, onLogout }) {
   const [selectedChildId, setSelectedChildId] = useState('');
   const [mealPlans, setMealPlans] = useState([]);
   const [todayMealPlan, setTodayMealPlan] = useState(null);
+  const [todayPlanReady, setTodayPlanReady] = useState(false);
+  const [todayPlanChildId, setTodayPlanChildId] = useState('');
   const [growthData, setGrowthData] = useState(null);
   const [mealCompletions, setMealCompletions] = useState([]);
   const [fromDate, setFromDate] = useState('');
@@ -185,6 +260,14 @@ export default function ParentPortal({ user, onLogout }) {
   const languageCode = LANGUAGE_CODES[language];
   const children = portalData.profile?.children || [];
   const selectedChild = children.find(child => String(child.id) === String(selectedChildId)) || children[0];
+  const planLoadedForChild = String(todayPlanChildId) === String(selectedChild?.id);
+  const displayedTodayMealPlan = planLoadedForChild
+    ? todayMealPlan || (todayPlanReady ? sampleMealPlan(selectedChild) : null)
+    : null;
+  const selectedChildAgeMonths = ageInMonths(selectedChild?.date_of_birth);
+  const planUnavailableMessage = selectedChildAgeMonths !== null && selectedChildAgeMonths < 6
+    ? t.infantFeeding
+    : t.confirmedPlanNeeded;
   const selectedChildIdForGrowth = selectedChild?.id;
   const selectedProgress = portalData.progress.find(item => String(item.child.id) === String(selectedChild?.id));
   const dashboardChild = portalData.dashboard?.children?.find(child => String(child.id) === String(selectedChild?.id));
@@ -250,20 +333,16 @@ export default function ParentPortal({ user, onLogout }) {
         return;
       }
       const params = new URLSearchParams({ childId: String(selectedChild.id) });
-      const today = localDateValue();
-      const todayParams = new URLSearchParams({ childId: String(selectedChild.id), from: today, to: today });
       if (fromDate) params.set('from', fromDate);
       if (toDate) params.set('to', toDate);
       try {
-        const [plans, completions, todayPlans] = await Promise.all([
+        const [plans, completions] = await Promise.all([
           request(`/parent/meal-plans?${params}`),
-          request('/parent/meal-completions'),
-          request(`/parent/meal-plans?${todayParams}`)
+          request('/parent/meal-completions')
         ]);
         if (active) {
           setMealPlans(plans);
           setMealCompletions(completions.filter(item => String(item.child_id) === String(selectedChild.id)));
-          setTodayMealPlan(todayPlans[0] || null);
         }
       } catch (loadError) {
         if (active) setError(loadError.message || t.noErrors);
@@ -272,6 +351,33 @@ export default function ParentPortal({ user, onLogout }) {
     loadMeals();
     return () => { active = false; };
   }, [selectedChild, fromDate, toDate, t.noErrors]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedChild) return undefined;
+
+    setTodayMealPlan(null);
+    setTodayPlanReady(false);
+    const refreshTodayPlan = async () => {
+      try {
+        const plans = await request(`/parent/meal-plans?childId=${encodeURIComponent(selectedChild.id)}`);
+        if (active) {
+          setTodayMealPlan(plans[0] || null);
+          setTodayPlanChildId(String(selectedChild.id));
+          setTodayPlanReady(true);
+        }
+      } catch (loadError) {
+        if (active) setError(loadError.message || t.noErrors);
+      }
+    };
+
+    refreshTodayPlan();
+    const intervalId = window.setInterval(refreshTodayPlan, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [selectedChild, t.noErrors]);
 
   const markMealComplete = async (plan, mealType) => {
     const mealDate = localDateValue();
@@ -396,12 +502,44 @@ export default function ParentPortal({ user, onLogout }) {
                   <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                     <InfoCard title={t.weight} value={latestMeasurement ? `${latestMeasurement.weight} kg` : t.noRecord} icon={Weight} tone="bg-[#EDE7F6] text-purple-950" onClick={() => setActiveTab('growth')} />
                     <InfoCard title={t.height} value={latestMeasurement ? `${latestMeasurement.height} cm` : t.noRecord} icon={Ruler} tone="bg-[#E0F5EA] text-green-950" onClick={() => setActiveTab('growth')} />
-                    <InfoCard title={t.todayMeals} value={todayMealPlan ? t.plan : t.noPlanToday} icon={Utensils} tone="bg-[#E3F0FF] text-blue-950" onClick={() => setActiveTab('meals')} />
+                    <InfoCard title={t.todayMeals} value={todayMealPlan && planLoadedForChild ? t.publishedPlan : displayedTodayMealPlan ? t.samplePlan : todayPlanReady && planLoadedForChild ? planUnavailableMessage : t.loading} icon={Utensils} tone="bg-[#E3F0FF] text-blue-950" onClick={() => setActiveTab('meals')} />
                     <InfoCard title={t.reminder} value={measurementReminder ? shortDate(measurementReminder, language) : t.noReminder} icon={Clock3} tone="bg-[#FFF3DB] text-amber-950" onClick={() => setActiveTab('progress')} />
                   </section>
                   <section className="grid gap-5 lg:grid-cols-2">
                     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><h3 className="flex items-center gap-2 text-sm font-bold"><UserRound size={17} className="text-purple-600" />{t.profileTitle}</h3><button type="button" onClick={() => setActiveTab('profile')} className="text-xs font-semibold text-blue-600">{t.seeProfile}</button></div><p className="text-base font-bold">{selectedChild.name}</p><p className="mt-1 text-xs text-gray-500">{t.age}: {ageFromDob(selectedChild.date_of_birth) ?? t.notProvided} • {selectedChild.gender || t.notProvided}</p><p className="mt-1 text-xs text-gray-500">{selectedChild.center_name || t.notProvided}</p></div>
-                    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"><h3 className="mb-3 flex items-center gap-2 text-sm font-bold"><Calendar size={17} className="text-indigo-600" />{t.todayMeals}</h3>{todayMealPlan ? <div className="grid grid-cols-2 gap-3 text-xs">{todayMealPlan.meals.map(meal => <p key={meal.type}><span className="font-bold">{t[meal.type === 'evening_snack' ? 'snack' : meal.type]}:</span> {meal.name || t.unavailable}</p>)}</div> : <EmptyState>{t.noPlanToday}</EmptyState>}</div>
+                    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-2 text-sm font-bold"><Calendar size={17} className="text-indigo-600" />{t.todayMeals}</h3>
+                        {displayedTodayMealPlan && <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${todayMealPlan ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>{todayMealPlan ? t.publishedPlan : t.samplePlan}</span>}
+                      </div>
+                      {displayedTodayMealPlan ? (
+                        <>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {MEAL_SCHEDULE.map(mealSlot => {
+                              const meal = displayedTodayMealPlan.meals.find(item => item.type === mealSlot.type);
+                              return (
+                                <article key={mealSlot.type} className={`rounded-xl border p-3 ${mealSlot.tone}`}>
+                                  <div className="flex items-start gap-3">
+                                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-2xl shadow-sm">{mealSlot.icon}</span>
+                                    <div className="min-w-0">
+                                      <h4 className="text-xs font-bold">{t[mealSlot.type === 'evening_snack' ? 'snack' : mealSlot.type]}</h4>
+                                      <p className="mt-1 text-sm font-semibold text-gray-800">{meal?.name || t.unavailable}</p>
+                                    </div>
+                                  </div>
+                                  <p className="mt-3 flex items-center gap-1.5 text-[11px] text-gray-600"><Clock3 size={13} />{t.suggestedTime}: {mealSlot.time}</p>
+                                  {meal?.calories && <p className="mt-1 text-[11px] text-gray-600">{t.calories}: ~{meal.calories} kcal</p>}
+                                  {meal?.protein && <p className="mt-1 text-[11px] text-gray-600">{t.protein}: ~{meal.protein} g</p>}
+                                </article>
+                              );
+                            })}
+                          </div>
+                          {todayMealPlan?.nutrition_info && <p className="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-xs leading-relaxed text-blue-950"><span className="font-bold">{t.nutrition}: </span>{todayMealPlan.nutrition_info}</p>}
+                          {displayedTodayMealPlan.is_sample && <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">{t.sampleNotice}</p>}
+                        </>
+                      ) : (
+                        <EmptyState>{todayPlanReady ? planUnavailableMessage : t.loading}</EmptyState>
+                      )}
+                    </div>
                   </section>
                 </div>
               )}
